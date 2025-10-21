@@ -1,4 +1,5 @@
 import Category from "../models/category.model.js";
+import Expense from "../models/expense.model.js";
 
 const getCategories = async (req, res) => {
     try {
@@ -46,6 +47,11 @@ const updateCategory = async (req, res) => {
 const deleteCategory = async (req, res) => {
     try {
         const { id } = req.params;
+
+        const inUse = await Expense.exists({ category: id });
+        if (inUse) {
+            return res.status(400).json({ message: "Cannot delete category that is in use by expenses" });
+        }
         const category = await Category.findByIdAndDelete(id);
 
         if (!category) {
